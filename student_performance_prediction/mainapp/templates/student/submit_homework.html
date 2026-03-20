@@ -1,0 +1,37 @@
+{% extends "student/base.html" %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 p-4">
+        <h3 class="mb-3 text-success">
+            Submit Homework
+        </h3>
+
+        <h5>{{ homework.title }}</h5>
+        <p>{{ homework.description }}</p>
+        <p><strong>Due Date:</strong> {{ homework.due_date }}</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Upload Screenshot</label>
+                <input type="file" name="screenshot" 
+                       class="form-control" 
+                       accept="image/*" required>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">
+                Submit Now
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

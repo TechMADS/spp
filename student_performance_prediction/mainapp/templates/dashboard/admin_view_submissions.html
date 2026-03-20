@@ -1,0 +1,77 @@
+{% extends "dashboard/admin_base.html" %}
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="mb-4 text-primary">
+        📂 Student Homework Submissions
+    </h2>
+
+    <div class="card shadow-lg p-4">
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Roll Number</th>
+                        <th>Homework</th>
+                        <th>Subject</th>
+                        <th>Screenshot</th>
+                        <th>Submitted At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sub in submissions %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ sub.student.name }}</td>
+
+                        <td>{{ sub.student.roll_number }}</td>
+
+                        <td>{{ sub.homework.title }}</td>
+
+                        <td>{{ sub.homework.subject }}</td>
+
+                        <td>
+                            <a href="{{ sub.screenshot.url }}" target="_blank" class="btn btn-sm btn-info">
+                                View
+                            </a>
+
+                            <a href="{{ sub.screenshot.url }}" download class="btn btn-sm btn-success">
+                                Download
+                            </a>
+                        </td>
+
+                        <td>{{ sub.submitted_at }}</td>
+
+                        <td>
+                            <a href="{% url 'delete_submission' sub.id %}" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure you want to delete this submission?');">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            No submissions yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

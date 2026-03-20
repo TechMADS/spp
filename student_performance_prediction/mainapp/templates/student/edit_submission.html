@@ -1,0 +1,31 @@
+{% extends "student/base.html" %}
+{% block content %}
+
+<div class="container py-5">
+    <h3>Edit Submission - {{ homework.title }}</h3>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Update Screenshot</label>
+            <input type="file" name="screenshot" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Update Submission
+        </button>
+
+        <a href="{% url 'student_homework' %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+
+    <hr>
+
+    <p><strong>Current File:</strong></p>
+    <img src="{{ submission.screenshot.url }}" width="200" class="img-thumbnail">
+
+</div>
+
+{% endblock %}

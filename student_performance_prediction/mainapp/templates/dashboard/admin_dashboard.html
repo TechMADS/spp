@@ -1,0 +1,142 @@
+{% extends "dashboard/admin_base.html" %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid">
+
+    <!-- TOP STAT CARDS -->
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0 p-4 text-center">
+                <h6 class="text-muted">Total Students</h6>
+                <h2 class="fw-bold text-primary">{{ total_students }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0 p-4 text-center">
+                <h6 class="text-muted">Total Courses</h6>
+                <h2 class="fw-bold text-info">{{ total_courses }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0 p-4 text-center">
+                <h6 class="text-muted">Predictions Generated</h6>
+                <h2 class="fw-bold text-success">{{ total_predictions }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0 p-4 text-center">
+                <h6 class="text-muted">Model Accuracy</h6>
+                <h2 class="fw-bold text-danger">{{ model_accuracy }}%</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GRAPH SECTION -->
+    <div class="row mt-5">
+
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 p-4">
+                <h5 class="mb-3">Student Performance Distribution</h5>
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 p-4">
+                <h5 class="mb-3">Performance Overview</h5>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="card shadow-lg border-0 p-4 mt-5">
+        <h5 class="mb-4">Recent Test Activity</h5>
+
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Score %</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in recent_results %}
+                <tr>
+                    <td>{{ result.test.student.first_name }}</td>
+                    <td>{{ result.test.course.course_name }}</td>
+                    <td>{{ result.score_percentage }}%</td>
+                    <td>
+                        {% if result.score_percentage < 40 %}
+                            <span class="badge bg-danger">Poor</span>
+                        {% elif result.score_percentage < 70 %}
+                            <span class="badge bg-warning">Intermediate</span>
+                        {% else %}
+                            <span class="badge bg-success">Brilliant</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">
+                        No recent activity found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const labels = {{ graph_labels|safe }};
+    const data = {{ graph_data|safe }};
+
+    // Bar Chart
+    new Chart(document.getElementById('performanceChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Number of Students',
+                data: data,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'dashboard/admin_base.html' %}
+{% load static %}
+
+{% block title %}Student Performance Detail - {{ student.first_name }} {{ student.last_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{% url 'performance_dashboard' %}" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Performance Dashboard
+        </a>
+    </div>
+
+    <!-- Student Header -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+
+                <div class="col-auto">
+                    <div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                        style="width:60px;height:60px;border-radius:50%;font-size:24px;">
+                        {{ student.first_name|first }}{{ student.last_name|first }}
+                    </div>
+                </div>
+
+                <div class="col">
+                    <h3 class="mb-0">{{ student.first_name }} {{ student.last_name }}</h3>
+                    <small class="text-muted">Roll Number: {{ student.roll_number }}</small>
+                </div>
+
+                <div class="col-auto">
+                    {% if category %}
+                    {% if category == 'Poor' %}
+                    <span class="badge bg-danger">{{ category }}</span>
+                    {% elif category == 'Intermediate' %}
+                    <span class="badge bg-warning">{{ category }}</span>
+                    {% else %}
+                    <span class="badge bg-success">{{ category }}</span>
+                    {% endif %}
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <small class="text-muted">Email</small>
+                    <p>{{ student.email }}</p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Department</small>
+                    <p>{{ student.department }}</p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Section</small>
+                    <p>{{ student.section }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Average Score</h6>
+                    <h3 class="text-primary">{{ avg_score|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Highest Score</h6>
+                    <h3 class="text-success">{{ highest_score|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Lowest Score</h6>
+                    <h3 class="text-danger">{{ lowest_score|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Tests</h6>
+                    <h3 class="text-info">{{ total_tests }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test History -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Test History</h5>
+        </div>
+
+        <div class="table-responsive">
+
+            {% if test_results %}
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Course Name</th>
+                        <th>Total Questions</th>
+                        <th>Correct Answers</th>
+                        <th>Score %</th>
+                        <th>Submitted At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for result in test_results %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <!-- ✅ FIXED LINE -->
+                        <td><strong>{{ result.test.course }}</strong></td>
+
+                        <td>{{ result.total_questions }}</td>
+                        <td>{{ result.correct_answers }}</td>
+                        <td><strong>{{ result.score_percentage|floatformat:1 }}%</strong></td>
+                        <td>{{ result.submitted_at|date:"d M, Y H:i" }}</td>
+
+                        <td>
+                            {% if result.score_percentage < 40 %} <span class="badge bg-danger">Poor</span>
+                                {% elif result.score_percentage < 70 %} <span class="badge bg-warning">
+                                    Intermediate</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Brilliant</span>
+                                    {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <div class="card-body text-center text-muted py-5">
+                No test results found for this student.
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        transition: 0.2s;
+    }
+
+    .table-hover tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .avatar-circle {
+        font-weight: bold;
+    }
+</style>
+
+{% endblock %}

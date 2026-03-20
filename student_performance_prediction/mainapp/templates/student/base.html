@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #0f172a;
+            font-family: 'Segoe UI', sans-serif;
+            color: #e2e8f0;
+        }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            position: fixed;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #141e30, #243b55);
+            padding-top: 20px;
+            color: white;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar a i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #38bdf8;
+            color: white;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content {
+            margin-left: 260px;
+            padding: 25px;
+        }
+
+        /* ================= TOPBAR ================= */
+        .topbar {
+            background: #1e293b;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+            color: white;
+        }
+
+        .topbar h5 {
+            margin: 0;
+            font-weight: 600;
+            color: white;
+        }
+
+        .profile-click {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-click span {
+            color: white;
+        }
+
+        /* Modal Dark */
+        .modal-content {
+            background: #1e293b;
+            color: white;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #334155;
+        }
+
+        .modal-body p {
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+    <div class="sidebar">
+
+        <div class="sidebar-brand">
+            STUDENT PANEL
+        </div>
+
+        <a href="{% url 'student_dashboard' %}"
+            class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+
+        <a href="{% url 'student_homework' %}"
+            class="{% if request.resolver_match.url_name == 'student_homework' %}active{% endif %}">
+            <i class="bi bi-journal-check"></i> My Homeworks
+        </a>
+
+        <a href="{% url 'student_take_test' %}"
+            class="{% if request.resolver_match.url_name == 'student_take_test' %}active{% endif %}">
+            <i class="bi bi-pencil-square"></i> Take Test
+        </a>
+
+        <a href="{% url 'student_results' %}"
+            class="{% if request.resolver_match.url_name == 'student_results' %}active{% endif %}">
+            <i class="bi bi-bar-chart-line"></i> Results
+        </a>
+
+        <a href="{% url 'student_logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="main-content">
+
+        <!-- Topbar -->
+        <div class="topbar d-flex justify-content-between align-items-center">
+            <h5>{% block page_title %}Dashboard{% endblock %}</h5>
+
+            <div class="profile-click" data-bs-toggle="modal" data-bs-target="#profileModal">
+                {% if student.profile_image %}
+                <img src="{{ student.profile_image.url }}" width="35" height="35" class="rounded-circle">
+                {% else %}
+                <img src="{% static 'default-user.png' %}" width="35" height="35" class="rounded-circle">
+                {% endif %}
+                <span class="ms-2 fw-semibold">{{ student.first_name }}</span>
+            </div>
+        </div>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <!-- ================= PROFILE MODAL ================= -->
+    <div class="modal fade" id="profileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Student Profile</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-center">
+
+                    {% if student.profile_image %}
+                    <img src="{{ student.profile_image.url }}" width="90" height="90" class="rounded-circle mb-3">
+                    {% else %}
+                    <img src="{% static 'default-user.png' %}" width="90" height="90" class="rounded-circle mb-3">
+                    {% endif %}
+
+                    <h5>{{ student.first_name }} {{ student.last_name }}</h5>
+                    <p><strong>Roll No:</strong> {{ student.roll_number }}</p>
+                    <p><strong>Email:</strong> {{ student.email }}</p>
+                    <p><strong>Level:</strong> {{ student.level }}</p>
+                    <p><strong>Department:</strong> {{ student.department }}</p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

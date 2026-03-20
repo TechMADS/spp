@@ -1,0 +1,129 @@
+{% extends "dashboard/admin_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">Edit Student: {{ student.first_name }} {{ student.last_name }}</h2>
+
+    <form method="POST" id="editStudentForm" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="first_name" class="form-label">First Name</label>
+            <input type="text" id="first_name" name="first_name" class="form-control"
+                   value="{{ student.first_name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="last_name" class="form-label">Last Name</label>
+            <input type="text" id="last_name" name="last_name" class="form-control"
+                   value="{{ student.last_name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" name="email" class="form-control"
+                   value="{{ student.email }}" required>
+            <div id="emailError" class="text-danger mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="phone" class="form-label">Phone</label>
+            <input type="text" id="phone" name="phone" class="form-control"
+                   value="{{ student.phone }}">
+            <div id="phoneError" class="text-danger mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" id="department" name="department" class="form-control"
+                   value="{{ student.department }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="section" class="form-label">Section</label>
+            <input type="text" id="section" name="section" class="form-control"
+                   value="{{ student.section }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="level" class="form-label">Level</label>
+            <select id="level" name="level" class="form-select" required>
+                <option value="UG" {% if student.level == "UG" %}selected{% endif %}>UG</option>
+                <option value="PG" {% if student.level == "PG" %}selected{% endif %}>PG</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="roll_number" class="form-label">Roll Number</label>
+            <input type="text" id="roll_number" name="roll_number" class="form-control"
+                   value="{{ student.roll_number }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">New Password (optional)</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Leave blank to keep existing password">
+            <div class="form-text">Enter a new password only if you want to change it.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="date_of_birth" class="form-label">Date of Birth</label>
+            <input type="date" id="date_of_birth" name="date_of_birth" class="form-control"
+                   value="{{ student.date_of_birth|date:'Y-m-d' }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="gender" class="form-label">Gender</label>
+            <select id="gender" name="gender" class="form-select">
+                <option value="">Select</option>
+                <option value="Male" {% if student.gender == "Male" %}selected{% endif %}>Male</option>
+                <option value="Female" {% if student.gender == "Female" %}selected{% endif %}>Female</option>
+                <option value="Other" {% if student.gender == "Other" %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Student</button>
+        <a href="{% url 'manage_students' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+
+<!-- JS Live Validation -->
+<script>
+    const phoneInput = document.getElementById('phone');
+    const phoneError = document.getElementById('phoneError');
+
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+
+    phoneInput.addEventListener('input', () => {
+        const phone = phoneInput.value;
+        if (phone && (!/^\d{10}$/.test(phone))) {
+            phoneError.textContent = "Phone must be 10 digits";
+        } else {
+            phoneError.textContent = "";
+        }
+    });
+
+    emailInput.addEventListener('input', () => {
+        const email = emailInput.value;
+        const emailPattern = /^[^@]+@[^@]+\.[a-zA-Z]{2,}$/;
+        if (email && !emailPattern.test(email)) {
+            emailError.textContent = "Invalid email format";
+        } else {
+            emailError.textContent = "";
+        }
+    });
+
+    // Optional: prevent form submission if errors exist
+    const editFormEl = document.getElementById('editStudentForm');
+    if (editFormEl) {
+        editFormEl.addEventListener('submit', function (e) {
+            if (phoneError.textContent || emailError.textContent) {
+                e.preventDefault();
+                alert("Please fix validation errors before submitting.");
+            }
+        });
+    }
+</script>
+{% endblock %}

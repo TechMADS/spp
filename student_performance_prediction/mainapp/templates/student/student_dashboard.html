@@ -1,0 +1,80 @@
+{% extends "student/base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="row mb-4">
+
+    <!-- Tests Taken -->
+    <div class="col-md-4">
+        <div class="card shadow-lg border-0 text-center p-4">
+            <h5 class="mb-3 text-muted">📝 Tests Taken</h5>
+            <h2 class="text-success fw-bold">{{ tests_taken }}</h2>
+        </div>
+    </div>
+
+    <!-- Average Score -->
+    <div class="col-md-4">
+        <div class="card shadow-lg border-0 text-center p-4">
+            <h5 class="mb-3 text-muted">📊 Average Score</h5>
+            <h2 class="text-primary fw-bold">{{ average_score }}%</h2>
+        </div>
+    </div>
+
+    <!-- Performance Level -->
+    <div class="col-md-4">
+        <div class="card shadow-lg border-0 text-center p-4">
+            <h5 class="mb-3 text-muted">🏆 Performance Level</h5>
+
+            {% if average_score >= 80 %}
+            <h2 class="text-success fw-bold">Excellent</h2>
+            {% elif average_score >= 50 %}
+            <h2 class="text-warning fw-bold">Good</h2>
+            {% else %}
+            <h2 class="text-danger fw-bold">Needs Improvement</h2>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Performance Chart -->
+<div class="card shadow-lg border-0 p-4">
+    <h5 class="mb-4">📈 Performance Trend</h5>
+    <canvas id="performanceChart"></canvas>
+</div>
+
+<script>
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ labels| safe }},
+        datasets: [{
+            label: 'Score Percentage',
+            data: {{ scores| safe }},
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+            }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+    });
+</script>
+
+{% endblock %}

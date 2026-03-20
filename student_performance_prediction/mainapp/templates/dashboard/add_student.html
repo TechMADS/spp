@@ -1,0 +1,171 @@
+{% extends "dashboard/admin_base.html" %}
+
+{% block content %}
+<div class="container">
+    <h3 class="mb-4">Add New Student</h3>
+
+    <form id="addStudentForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- First Name -->
+        <div class="mb-3">
+            <label for="first_name" class="form-label">First Name</label>
+            <input type="text" id="first_name" name="first_name" class="form-control" required>
+            <div id="firstNameError" class="text-danger mt-1" style="display:none;">Only letters allowed</div>
+        </div>
+
+        <!-- Last Name -->
+        <div class="mb-3">
+            <label for="last_name" class="form-label">Last Name</label>
+            <input type="text" id="last_name" name="last_name" class="form-control">
+            <div id="lastNameError" class="text-danger mt-1" style="display:none;">Only letters allowed</div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" name="email" class="form-control" required>
+            <div id="emailError" class="text-danger mt-1" style="display:none;">Invalid email format</div>
+        </div>
+
+        <!-- Phone -->
+        <div class="mb-3">
+            <label for="phone" class="form-label">Phone</label>
+            <input type="text" id="phone" name="phone" class="form-control" maxlength="10">
+            <div id="phoneError" class="text-danger mt-1" style="display:none;">Phone must be exactly 10 digits</div>
+        </div>
+
+        <!-- Roll Number -->
+        <div class="mb-3">
+            <label for="roll_number" class="form-label">Roll Number</label>
+            <input type="text" id="roll_number" name="roll_number" class="form-control" required>
+            <div id="rollError" class="text-danger mt-1" style="display:none;">Roll number already exists</div>
+        </div>
+
+        <!-- Password (optional) -->
+        <div class="mb-3">
+            <label for="password" class="form-label">Password (optional)</label>
+            <input type="password" id="password" name="password" class="form-control"
+                placeholder="Leave blank to use roll number as password">
+            <div class="form-text">If you leave this blank the student's initial password will be their roll number.
+            </div>
+        </div>
+
+        <!-- Level -->
+        <div class="mb-3">
+            <label for="level" class="form-label">Level</label>
+            <select id="level" name="level" class="form-select" required>
+                <option value="UG">UG</option>
+                <option value="PG">PG</option>
+            </select>
+        </div>
+
+        <!-- Department -->
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" id="department" name="department" class="form-control" required>
+            <div id="departmentError" class="text-danger mt-1" style="display:none;">Department required</div>
+        </div>
+
+
+
+        <!-- Section -->
+        <div class="mb-3">
+            <label for="section" class="form-label">Section</label>
+            <input type="text" id="section" name="section" class="form-control">
+        </div>
+
+        <!-- Gender -->
+        <div class="mb-3">
+            <label for="gender" class="form-label">Gender</label>
+            <select id="gender" name="gender" class="form-select">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="mb-3">
+            <label for="date_of_birth" class="form-label">Date of Birth</label>
+            <input type="date" id="date_of_birth" name="date_of_birth" class="form-control">
+        </div>
+
+        <!-- Profile Image -->
+        <div class="mb-3">
+            <label for="profile_image" class="form-label">Profile Image</label>
+            <input type="file" id="profile_image" name="profile_image" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Student</button>
+    </form>
+</div>
+
+<!-- JS Validation -->
+<script>
+    const firstName = document.getElementById("first_name");
+    const lastName = document.getElementById("last_name");
+    const email = document.getElementById("email");
+    const phone = document.getElementById("phone");
+    const rollNumber = document.getElementById("roll_number");
+    const department = document.getElementById("department");
+
+    const firstNameError = document.getElementById("firstNameError");
+    const lastNameError = document.getElementById("lastNameError");
+    const emailError = document.getElementById("emailError");
+    const phoneError = document.getElementById("phoneError");
+    const rollError = document.getElementById("rollError");
+    const departmentError = document.getElementById("departmentError");
+
+    const form = document.getElementById("addStudentForm");
+
+    // First & Last Name validation (letters only)
+    firstName.addEventListener("input", () => {
+        firstNameError.style.display = /^[A-Za-z]+$/.test(firstName.value) || firstName.value === "" ? "none" : "block";
+    });
+    lastName.addEventListener("input", () => {
+        lastNameError.style.display = /^[A-Za-z]*$/.test(lastName.value) ? "none" : "block";
+    });
+
+    // Email validation
+    email.addEventListener("input", () => {
+        const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        emailError.style.display = pattern.test(email.value) || email.value === "" ? "none" : "block";
+    });
+
+    // Phone validation
+    phone.addEventListener("input", () => {
+        phoneError.style.display = /^\d{0,10}$/.test(phone.value) ? "none" : "block";
+    });
+
+    // Department validation
+    department.addEventListener("input", () => {
+        departmentError.style.display = department.value.trim() ? "none" : "block";
+    });
+
+    // Roll Number uniqueness check (AJAX)
+    rollNumber.addEventListener("blur", () => {
+        if (!rollNumber.value) return;
+
+        fetch(`/check-roll/?roll_number=${rollNumber.value}`)
+            .then(response => response.json())
+            .then(data => {
+                rollError.style.display = data.exists ? "block" : "none";
+            });
+    });
+
+    // Prevent submission if any error visible
+    form.addEventListener("submit", (e) => {
+        if (firstNameError.style.display === "block" ||
+            lastNameError.style.display === "block" ||
+            emailError.style.display === "block" ||
+            phoneError.style.display === "block" ||
+            rollError.style.display === "block" ||
+            departmentError.style.display === "block") {
+            e.preventDefault();
+            alert("Please fix all errors before submitting the form!");
+        }
+    });
+</script>
+{% endblock %}

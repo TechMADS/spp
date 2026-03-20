@@ -1,0 +1,130 @@
+{% extends "student/base.html" %}
+{% block content %}
+
+<style>
+    body {
+        background: #0f172a;
+        color: white;
+    }
+
+    .hw-card {
+        background: #1e293b;
+        border-radius: 15px;
+        padding: 20px;
+        transition: 0.3s;
+        position: relative;
+    }
+
+    .hw-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px #0ea5e9;
+    }
+
+    .countdown {
+        font-weight: bold;
+        color: #facc15;
+        font-size: 14px;
+    }
+
+    .expired {
+        color: red;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="mb-4">
+        <i class="bi bi-journal-check"></i> Active Homeworks
+    </h2>
+
+    <div class="row">
+        {% for hw in homeworks %}
+        <div class="col-md-6 mb-4">
+            <div class="hw-card">
+
+                <h4 class="text-info">{{ hw.title }}</h4>
+                <p><strong>Subject:</strong> {{ hw.subject }}</p>
+                <p>{{ hw.description }}</p>
+                <p><strong>Due:</strong> {{ hw.due_date }}</p>
+
+                <!-- Countdown (ISO format) -->
+                <p class="countdown" id="timer{{ hw.id }}" data-duedate="{{ hw.due_date|date:'c' }}">
+                </p>
+
+                {% if hw.id in submitted_homeworks %}
+
+                <button class="btn btn-secondary mt-2" disabled>
+                    ✅ Submitted
+                </button>
+
+                <a href="{% url 'edit_submission' hw.id %}" class="btn btn-warning mt-2">
+                    ✏ Edit Submission
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'submit_homework' hw.id %}" class="btn btn-success mt-2">
+                    Submit Homework
+                </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No active homework available.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ================= FIXED COUNTDOWN SCRIPT ================= -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        function updateAllTimers() {
+
+            const timers = document.querySelectorAll(".countdown");
+
+            timers.forEach(function (timer) {
+
+                const dueDateStr = timer.getAttribute("data-duedate");
+                const dueDate = new Date(dueDateStr).getTime();
+                const now = new Date().getTime();
+                const distance = dueDate - now;
+
+                const hwId = timer.id.replace("timer", "");
+                const button = document.getElementById("btn" + hwId);
+
+                if (distance <= 0) {
+                    timer.innerHTML = "Expired";
+                    timer.classList.add("expired");
+
+                    if (button) {
+                        button.innerHTML = "Submission Closed";
+                        button.classList.remove("btn-success");
+                        button.classList.add("btn-secondary");
+                        button.style.pointerEvents = "none";
+                    }
+                } else {
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+                    const minutes = Math.floor((distance / (1000 * 60)) % 60);
+                    const seconds = Math.floor((distance / 1000) % 60);
+
+                    timer.innerHTML =
+                        "Time Left: " +
+                        days + "d " +
+                        hours + "h " +
+                        minutes + "m " +
+                        seconds + "s";
+                }
+            });
+        }
+
+        updateAllTimers();
+        setInterval(updateAllTimers, 1000);
+    });
+</script>
+
+{% endblock %}

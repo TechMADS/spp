@@ -1,0 +1,99 @@
+{% extends "student/base.html" %}
+{% block page_title %}Test Result{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow p-5 text-center">
+
+        <!-- Course Title -->
+        <h2 class="mb-4 fw-bold">{{ course.course_name }} - Result</h2>
+
+        <!-- Basic Score Info -->
+        <div class="mb-4">
+            <h5 class="text-muted mb-3">Questions Answered: {{ total }}</h5>
+            <h4 class="mb-3">
+                Correct Answers:
+                <span class="fw-bold text-success">{{ score }}/{{ total }}</span>
+            </h4>
+        </div>
+
+        <!-- Score Percentage -->
+        <div class="mb-4">
+            <h3 class="mb-3">Score Percentage</h3>
+
+            <div class="display-4 fw-bold mb-3">
+
+                <span class="
+                    {% if category == 'Brilliant' %}
+                        text-success
+                    {% elif category == 'Intermediate' %}
+                        text-warning
+                    {% else %}
+                        text-danger
+                    {% endif %}
+                ">
+                    {{ score_percentage|floatformat:1 }}%
+                </span>
+
+                <br>
+
+                {% if category == "Brilliant" %}
+                <span class="badge bg-success mt-2">
+                    ⭐ Brilliant Performance
+                </span>
+
+                {% elif category == "Intermediate" %}
+                <span class="badge bg-warning mt-2">
+                    📈 Intermediate Performance
+                </span>
+
+                {% else %}
+                <span class="badge bg-danger mt-2">
+                    📉 Poor Performance - Study More
+                </span>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Performance Message -->
+        <div class="mb-4">
+
+            {% if category == "Brilliant" %}
+            <div class="alert alert-success">
+                <strong>Excellent!</strong>
+                You have demonstrated an outstanding understanding of the course material.
+                Keep up the great work!
+            </div>
+
+            {% elif category == "Intermediate" %}
+            <div class="alert alert-warning">
+                <strong>Good Effort!</strong>
+                You're progressing well. Review key topics and practice more
+                to reach the next level.
+            </div>
+
+            {% else %}
+            <div class="alert alert-danger">
+                <strong>Keep Trying!</strong>
+                We recommend revising the course materials and attempting
+                additional practice questions to improve your performance.
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-4">
+            <a href="{% url 'student_dashboard' %}" class="btn btn-primary btn-lg">
+                Back to Dashboard
+            </a>
+
+            <a href="{% url 'student_take_test' %}" class="btn btn-secondary btn-lg ms-2">
+                View Other Courses
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

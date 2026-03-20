@@ -1,0 +1,43 @@
+{% extends "dashboard/admin_base.html" %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 p-4">
+        <h3 class="mb-4 text-warning">
+            Edit Homework
+        </h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" name="title" value="{{ homework.title }}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Subject</label>
+                <input type="text" name="subject" value="{{ homework.subject }}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="4"
+                    required>{{ homework.description }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Due Date</label>
+                <input type="datetime-local" name="due_date" value="{{ homework.due_date|date:'Y-m-d\\TH:i' }}"
+                    class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-warning w-100">
+                Update Homework
+            </button>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}
